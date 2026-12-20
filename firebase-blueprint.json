@@ -1,0 +1,258 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile and workspace preferences.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the profile owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name.",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Private account email address.",
+          "maxLength": 254
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Optional profile avatar URL.",
+          "maxLength": 500
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "dark"],
+          "description": "Preferred UI theme."
+        },
+        "starterLoaded": {
+          "type": "boolean",
+          "description": "Whether the user has loaded or dismissed starter sample objectives."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of profile creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update."
+        }
+      },
+      "required": ["ownerId", "displayName", "email", "photoURL", "theme", "starterLoaded", "createdAt", "updatedAt"]
+    },
+    "Goal": {
+      "title": "Goal",
+      "description": "A major real-life objective (Epic) composed of smaller actionable Kanban tasks.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the goal owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "keyPrefix": {
+          "type": "string",
+          "description": "Short uppercase prefix used to generate task issue keys (e.g., HTH, FIN).",
+          "minLength": 2,
+          "maxLength": 5,
+          "pattern": "^[A-Z0-9]{2,5}$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Clear objective title.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "description": "Motivation, scope, and definition of done.",
+          "maxLength": 2000
+        },
+        "area": {
+          "type": "string",
+          "enum": ["health", "career", "finance", "learning", "relationships", "home", "creative", "personal"],
+          "description": "Life domain category."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "paused", "completed", "archived"],
+          "description": "Lifecycle status of the objective. Archived is terminal."
+        },
+        "color": {
+          "type": "string",
+          "enum": ["cobalt", "emerald", "amber", "rose", "violet", "teal", "slate"],
+          "description": "Subtle semantic color marker."
+        },
+        "targetDate": {
+          "type": "string",
+          "description": "Optional target date formatted as YYYY-MM-DD, or empty string.",
+          "maxLength": 10,
+          "pattern": "^$|^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "nextTaskNumber": {
+          "type": "integer",
+          "description": "Monotonic sequence counter for issuing unique task keys under this goal."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-modified timestamp."
+        }
+      },
+      "required": ["ownerId", "keyPrefix", "title", "description", "area", "status", "color", "targetDate", "nextTaskNumber", "createdAt", "updatedAt"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "An actionable work item tracked across the Kanban board and linked to a Goal.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the task owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "goalId": {
+          "type": "string",
+          "description": "Document ID of the parent Goal.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "issueKey": {
+          "type": "string",
+          "description": "Human-readable key such as HTH-1.",
+          "minLength": 4,
+          "maxLength": 16,
+          "pattern": "^[A-Z0-9]{2,5}-[0-9]{1,6}$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Concise actionable task summary.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed execution notes and context.",
+          "maxLength": 4000
+        },
+        "area": {
+          "type": "string",
+          "enum": ["health", "career", "finance", "learning", "relationships", "home", "creative", "personal"],
+          "description": "Life domain category inherited from the parent goal."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["backlog", "todo", "in_progress", "review", "done"],
+          "description": "Kanban column status."
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["urgent", "high", "medium", "low"],
+          "description": "Execution priority."
+        },
+        "effort": {
+          "type": "integer",
+          "enum": [1, 2, 3, 5, 8, 13],
+          "description": "Relative effort points."
+        },
+        "dueDate": {
+          "type": "string",
+          "description": "Optional due date formatted as YYYY-MM-DD, or empty string.",
+          "maxLength": 10,
+          "pattern": "^$|^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "order": {
+          "type": "number",
+          "description": "Numeric ordering weight within the Kanban column."
+        },
+        "subtasks": {
+          "type": "array",
+          "description": "Bounded checklist of up to 20 lightweight steps inside the task."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-modified timestamp."
+        }
+      },
+      "required": ["ownerId", "goalId", "issueKey", "title", "description", "area", "status", "priority", "effort", "dueDate", "order", "subtasks", "createdAt", "updatedAt"]
+    },
+    "TaskNote": {
+      "title": "TaskNote",
+      "description": "Short progress update or reflection log attached to a task.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the note author.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "taskId": {
+          "type": "string",
+          "description": "Parent Task document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "body": {
+          "type": "string",
+          "description": "Plain text progress note.",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": ["ownerId", "taskId", "body", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/private/{profileId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile document (profileId must be 'profile') containing PII isolated to the owning user."
+    },
+    "/users/{userId}/goals/{goalId}": {
+      "schema": { "$ref": "#/entities/Goal" },
+      "description": "Major real-life objectives owned by userId."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/Task" },
+      "description": "Actionable Kanban tasks owned by userId and linked to a Goal."
+    },
+    "/users/{userId}/tasks/{taskId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/TaskNote" },
+      "description": "Chronological progress notes subcollection scoped to a specific task."
+    }
+  }
+}
